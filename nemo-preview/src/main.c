@@ -40,12 +40,25 @@
 
 #ifdef GDK_WINDOWING_X11
 #include <X11/Xlib.h>
+#include <X11/extensions/Xrandr.h>
 #endif
 
 #include <clutter/clutter.h>
 #include <clutter/x11/clutter-x11.h>
 #include <clutter-gst/clutter-gst.h>
 #include <clutter-gtk/clutter-gtk.h>
+
+#ifdef GDK_WINDOWING_X11
+/* Cogl calls this at startup, making the X server re-probe every output. With
+ * hybrid graphics that wakes the discrete GPU and stalls us for seconds, so
+ * answer from the server's cached configuration instead.
+ */
+XRRScreenResources *
+XRRGetScreenResources (Display *dpy, Window window)
+{
+  return XRRGetScreenResourcesCurrent (dpy, window);
+}
+#endif
 
 static void
 parse_options (int *argc, char ***argv)

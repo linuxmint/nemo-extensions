@@ -57,7 +57,8 @@ executable(
   'nemo-preview-start',
   nemo_preview_sources,
   # link against the just built libnemo-preview
-  dependencies: libnemo_preview_shared_link,
+  dependencies: [libnemo_preview_shared_link, xrandr_dep],
+  export_dynamic: true,
   install: true,
   install_dir: libexecdir,
 )

@@ -22,6 +22,7 @@ Build-Depends: debhelper-compat (= 12),
                libgtksourceview-4-dev,
                libmusicbrainz5-dev,
                libwebkit2gtk-4.1-dev,
+               libxrandr-dev,
                gnome-common
 Standards-Version: 3.9.6
 

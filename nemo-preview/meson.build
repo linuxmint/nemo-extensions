@@ -2,7 +2,7 @@ project(
   'nemo-preview',
   'c',
   version: '6.8.1',
-  meson_version: '>=0.42.0'
+  meson_version: '>=0.45.0'
 )
 
 clutter_dep = dependency('clutter-1.0', version: '>=1.11.4')
@@ -23,6 +23,7 @@ gtksourceview_dep = dependency('gtksourceview-4', version: '>=4.0.3')
 introspection_dep = dependency('gobject-introspection-1.0', version: '>=0.9.2')
 musicbrainz_dep = dependency('libmusicbrainz5')
 webkit_dep = dependency('webkit2gtk-4.1')
+xrandr_dep = dependency('xrandr')
 
 bindir = join_paths(get_option('prefix'), get_option('bindir'))
 datadir = join_paths(get_option('prefix'), get_option('datadir'))
