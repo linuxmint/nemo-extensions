@@ -337,8 +337,16 @@ MainWindow.prototype = {
     _show : function() {
         this._removeShowTimeout();
 
-        if (!this._gtkWindow.get_visible() && this._parent)
-            this._centerOnParent();
+        if (!this._gtkWindow.get_visible()) {
+            if (this._parent)
+                this._centerOnParent();
+
+            /* We're shown in response to a key press in another process, so
+             * without a current timestamp the window manager won't focus us.
+             */
+            let gdkWindow = this._gtkWindow.get_window();
+            gdkWindow.set_user_time(GdkX11.x11_get_server_time(gdkWindow));
+        }
 
         this._gtkWindow.show_all();
 
