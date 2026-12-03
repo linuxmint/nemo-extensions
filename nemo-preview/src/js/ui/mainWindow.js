@@ -78,6 +78,7 @@ MainWindow.prototype = {
         this._fullScreenId = 0;
         this._toolbarId = 0;
         this._unFullScreenId = 0;
+        this._showId = 0;
 
         this._mimeHandler = new MimeHandler.MimeHandler();
 
@@ -97,7 +98,6 @@ MainWindow.prototype = {
                                            hasResizeGrip: false,
                                            skipPagerHint: true,
                                            skipTaskbarHint: true,
-                                           windowPosition: Gtk.WindowPosition.CENTER,
                                            application: this._application });
 
         let screen = Gdk.Screen.get_default();
@@ -303,6 +303,49 @@ MainWindow.prototype = {
         }
     },
 
+    _centerOnParent : function() {
+        let rect = this._parent.get_frame_extents();
+        let centerX = rect.x + rect.width / 2;
+        let centerY = rect.y + rect.height / 2;
+
+        let monitor = this._gtkWindow.get_display().get_monitor_at_point(centerX, centerY);
+        let workarea = monitor.get_workarea();
+        let [width, height] = this._gtkWindow.get_size();
+
+        let x = Math.min(centerX - width / 2, workarea.x + workarea.width - width);
+        let y = Math.min(centerY - height / 2, workarea.y + workarea.height - height);
+
+        this._gtkWindow.move(Math.max(x, workarea.x), Math.max(y, workarea.y));
+    },
+
+    _removeShowTimeout : function() {
+        if (this._showId != 0) {
+            Mainloop.source_remove(this._showId);
+            this._showId = 0;
+        }
+    },
+
+    _onShowTimeout : function() {
+        this._showId = 0;
+        this._show();
+        return false;
+    },
+
+    /* The window stays hidden until the renderer knows its size (or is taking
+     * long enough for the spinner to appear), so it's placed with its final size.
+     */
+    _show : function() {
+        this._removeShowTimeout();
+
+        if (!this._gtkWindow.get_visible() && this._parent)
+            this._centerOnParent();
+
+        this._gtkWindow.show_all();
+
+        /* Later resizes grow and shrink the window around its center */
+        this._gtkWindow.set_gravity(Gdk.Gravity.CENTER);
+    },
+
     _createRenderer : function(file) {
         if (this._renderer) {
             if (this._renderer.clear)
@@ -347,6 +390,7 @@ MainWindow.prototype = {
         /* generate the texture and toolbar for the new renderer */
         this._createTexture();
         this._createToolbar();
+        this._show();
     },
 
     _createTexture : function() {
@@ -629,6 +673,8 @@ MainWindow.prototype = {
      **************************************************************************/
 
     _clearAndQuit : function() {
+        this._removeShowTimeout();
+
         if (this._renderer.clear)
             this._renderer.clear();
 
@@ -640,13 +686,18 @@ MainWindow.prototype = {
      **************************************************************************/
     setParent : function(xid) {
         this._parent = NemoPreview.create_foreign_window(xid);
+
+        /* Without a parent to center on (wayland), let the window manager
+         * center the window on the active monitor.
+         */
+        if (!this._parent && !this._gtkWindow.get_realized())
+            this._gtkWindow.set_type_hint(Gdk.WindowTypeHint.DIALOG);
+
         this._gtkWindow.realize();
         this._gtkWindow.get_window().move_to_current_desktop();
 
         if (this._parent)
             this._gtkWindow.get_window().set_transient_for(this._parent);
-
-        this._gtkWindow.show_all();
     },
 
     setFile : function(file) {
@@ -657,7 +708,11 @@ MainWindow.prototype = {
         this._createToolbar();
         this._createTitle();
 
-        this._gtkWindow.show_all();
+        if (this._gtkWindow.get_visible())
+            this._gtkWindow.show_all();
+        else if (this._showId == 0)
+            this._showId = Mainloop.timeout_add(SpinnerBox.TIMEOUT,
+                                                Lang.bind(this, this._onShowTimeout));
     },
 
     setTitle : function(label) {

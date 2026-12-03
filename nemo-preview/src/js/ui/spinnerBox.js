@@ -36,7 +36,7 @@ const Lang = imports.lang;
 const Mainloop = imports.mainloop;
 
 let SPINNER_SIZE = 48;
-let TIMEOUT = 500;
+var TIMEOUT = 500;
 
 function SpinnerBox(args) {
     this._init(args);
