@@ -66,7 +66,13 @@ GstRenderer.prototype = {
     },
 
     clear : function() {
+        this._playerNotifies.forEach(Lang.bind(this,
+            function(id) {
+                this._player.disconnect(id);
+            }));
+
         this._player.playing = false;
+        this._playerNotifies = [];
     },
 
     _createVideo : function(file) {
@@ -80,19 +86,20 @@ GstRenderer.prototype = {
         this._player.set_uri(file.get_uri());
         this._player.playing = true;
 
-        this._videoSizeChangeId =
+        this._playerNotifies = [
             this._player.connect('size-change',
                                  Lang.bind(this,
-                                           this._onVideoSizeChange));
-        this._player.connect('notify::playing',
-                             Lang.bind(this,
-                                       this._onVideoPlayingChange));
-        this._player.connect('notify::progress',
-                             Lang.bind(this,
-                                       this._onVideoProgressChange));
-        this._player.connect('notify::duration',
-                             Lang.bind(this,
-                                       this._onVideoDurationChange));
+                                           this._onVideoSizeChange)),
+            this._player.connect('notify::playing',
+                                 Lang.bind(this,
+                                           this._onVideoPlayingChange)),
+            this._player.connect('notify::progress',
+                                 Lang.bind(this,
+                                           this._onVideoProgressChange)),
+            this._player.connect('notify::duration',
+                                 Lang.bind(this,
+                                           this._onVideoDurationChange))
+        ];
     },
 
     _updateProgressBar : function() {

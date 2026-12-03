@@ -42,6 +42,7 @@ const MainWindow = imports.ui.mainWindow;
 
 const NEMO_PREVIEW_DBUS_PATH = '/org/nemo/Preview';
 const NEMO_PREVIEW_DBUS_NAME = 'org.nemo.Preview';
+const IDLE_TIMEOUT = 30000;
 
 const NemoPreviewIface = '<node> \
 <interface name="org.nemo.Preview"> \
@@ -60,7 +61,9 @@ var Application = new Lang.Class({
     Extends: Gtk.Application,
 
     _init : function(args) {
-        this.parent({ application_id: NEMO_PREVIEW_DBUS_NAME });
+        this.parent({ application_id: NEMO_PREVIEW_DBUS_NAME,
+                      flags: Gio.ApplicationFlags.IS_SERVICE,
+                      inactivity_timeout: IDLE_TIMEOUT });
 
         this._dbusImpl = Gio.DBusExportedObject.wrapJSObject(NemoPreviewIface, this);
         this._dbusImpl.export(Gio.DBus.session, NEMO_PREVIEW_DBUS_PATH);
@@ -70,7 +73,11 @@ var Application = new Lang.Class({
         this.parent();
 
         this._defineStyleAndThemes();
-        this._createMainWindow();
+    },
+
+    vfunc_window_removed : function(window) {
+        this.parent(window);
+        this._mainWindow = null;
     },
 
     vfunc_activate : function() {
@@ -93,17 +100,23 @@ var Application = new Lang.Class({
     },
 
     Close: function() {
-        this._mainWindow.close();
+        if (this._mainWindow)
+            this._mainWindow.close();
     },
 
     ShowFile : function(uri, xid, closeIfAlreadyShown) {
 	let file = Gio.file_new_for_uri(uri);
 	if (closeIfAlreadyShown &&
+	    this._mainWindow &&
 	    this._mainWindow.file &&
 	    this._mainWindow.file.equal(file)) {
 	    this._mainWindow.close();
 	    return;
 	}
+
+        if (!this._mainWindow)
+            this._createMainWindow();
+
         this._mainWindow.setParent(xid);
         this._mainWindow.setFile(file);
     }
