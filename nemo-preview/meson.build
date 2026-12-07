@@ -1,7 +1,7 @@
 project(
   'nemo-preview',
   'c',
-  version: '6.8.1',
+  version: '6.8.2',
   meson_version: '>=0.45.0'
 )
 
