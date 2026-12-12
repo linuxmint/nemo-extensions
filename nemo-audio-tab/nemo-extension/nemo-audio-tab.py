@@ -84,7 +84,7 @@ class AudioPropertyPage(GObject.GObject, Nemo.PropertyPageProvider, Nemo.NameAnd
                 except: file.add_string_attribute('album', no_info)
                 try: file.add_string_attribute('artist', audio["artist"][0])
                 except: file.add_string_attribute('artist', no_info)
-                try: file.add_string_attribute('albumartist', audio["performer"][0])
+                try: file.add_string_attribute('albumartist', audio["albumartist"][0])
                 except: file.add_string_attribute('albumartist', no_info)
                 try: file.add_string_attribute('tracknumber', audio["tracknumber"][0])
                 except: file.add_string_attribute('tracknumber', no_info)
