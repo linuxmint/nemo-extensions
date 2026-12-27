@@ -44,6 +44,8 @@ potfiles_python=(
     nemo-audio-tab/nemo-extension/*.glade.h
     nemo-audio-tab/nemo-extension/*.py
     nemo-compare/src/*.py
+    nemo-desktop-double-click/*.py
+    nemo-desktop-double-click/nemo-desktop-double-click-prefs
     nemo-emblems/nemo-extension/*.py
     nemo-media-columns/*.py
     nemo-pastebin/*.py

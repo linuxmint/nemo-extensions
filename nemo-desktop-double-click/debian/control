@@ -1,0 +1,23 @@
+Source: nemo-desktop-double-click
+Section: utils
+Priority: optional
+Maintainer: Linux Mint <root@linuxmint.com>
+Build-Depends: debhelper (>= 9),
+               python3-all,
+               python3-setuptools,
+               dh-python
+Standards-Version: 3.9.6
+Homepage: https://github.com/linuxmint/nemo-extensions
+
+Package: nemo-desktop-double-click
+Architecture: all
+Depends: ${misc:Depends},
+         ${python3:Depends},
+         python3,
+         gir1.2-gtk-3.0,
+         gir1.2-nemo-3.0 (>= 6.0),
+         gir1.2-xapp-1.0,
+         python-nemo (>= 6.0)
+Description: Run a command by double-clicking the desktop background
+ A Nemo extension which runs a command, by default a new Nemo window,
+ when the desktop background is double-clicked.

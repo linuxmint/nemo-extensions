@@ -1,0 +1,8 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Source: https://github.com/linuxmint/nemo-extensions
+
+Files: *
+Copyright: 2026 Eric Blanquer <eric.blanquer@gmail.com>
+License: GPL-3
+ On Debian systems, the complete text of the GPL-3
+ can be found in the file `/usr/share/common-licenses/GPL-3'.

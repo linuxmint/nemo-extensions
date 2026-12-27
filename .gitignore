@@ -15,6 +15,7 @@ debhelper-build-stamp
 files
 nemo-audio-tab/debian/nemo-audio-tab/
 nemo-compare/debian/nemo-compare/
+nemo-desktop-double-click/debian/nemo-desktop-double-click/
 nemo-dropbox/debian/nemo-dropbox/
 nemo-emblems/debian/nemo-emblems/
 nemo-fileroller/debian/nemo-fileroller/
