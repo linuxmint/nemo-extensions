@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+    <schema path="/org/nemo/extensions/nemo-desktop-double-click/"
+        id="org.nemo.extensions.nemo-desktop-double-click">
+
+        <key name="command" type="s">
+            <default>'nemo'</default>
+            <summary>Command to run when the desktop background is double-clicked.</summary>
+            <description>Leave empty to do nothing.</description>
+        </key>
+    </schema>
+</schemalist>

@@ -1,0 +1,38 @@
+#!/usr/bin/python3
+
+import gettext
+
+import gi
+gi.require_version('Gtk', '3.0')
+gi.require_version('XApp', '1.0')
+from gi.repository import Gio, Gtk, XApp
+
+gettext.bindtextdomain('nemo-extensions')
+gettext.textdomain('nemo-extensions')
+_ = gettext.gettext
+
+
+class DesktopDoubleClickPreferencesWindow(XApp.PreferencesWindow):
+    def __init__(self):
+        super().__init__()
+        self.set_icon_name("preferences-system")
+        self.set_title(_("Desktop Double-Click Preferences"))
+        self.set_skip_taskbar_hint(False)
+        self.connect("destroy", Gtk.main_quit)
+        self.settings = Gio.Settings(schema_id="org.nemo.extensions.nemo-desktop-double-click")
+
+        entry = Gtk.Entry(width_chars=30, placeholder_text=_("Do nothing"))
+        self.settings.bind("command", entry, "text", Gio.SettingsBindFlags.DEFAULT)
+        label = Gtk.Label(label=_("Command to run"), mnemonic_widget=entry)
+
+        page = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12, margin=15, valign=Gtk.Align.START)
+        page.pack_start(label, False, False, 0)
+        page.pack_start(entry, True, True, 0)
+
+        self.add_page(page, "main", _("Desktop Double-Click"))
+        self.show_all()
+
+
+if __name__ == "__main__":
+    DesktopDoubleClickPreferencesWindow()
+    Gtk.main()
