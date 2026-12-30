@@ -63,6 +63,20 @@ from gi.repository import GObject, Nemo, Gtk, Gdk, Vte, GLib, Gio
 BASE_KEY = "org.nemo.extensions.nemo-terminal"
 settings = Gio.Settings.new(BASE_KEY)
 
+def _toggle_terminal_visibility(window, event):
+    """Handle the configured visibility shortcut for a Nemo window."""
+    shortcut_key, shortcut_modifiers = Gtk.accelerator_parse(settings.get_string("terminal-hotkey"))
+    key = Gdk.keyval_to_lower(event.keyval)
+    modifiers = event.state & Gtk.accelerator_get_default_mod_mask()
+    if not shortcut_key or (key, modifiers) != (shortcut_key, shortcut_modifiers):
+        return Gdk.EVENT_PROPAGATE
+
+    window.term_visible = not window.term_visible
+    settings.set_boolean("default-visible", window.term_visible)
+    for callback in window.toggle_hide_cb:
+        callback(window.term_visible)
+    return Gdk.EVENT_STOP
+
 def terminal_or_default():
     """Enforce a default value for terminal from GSettings"""
     terminalcmd = settings.get_string("terminal-shell")
@@ -185,6 +199,8 @@ class NemoTerminal(object):
         #Register the callback for show/hide
         if hasattr(window, "toggle_hide_cb"):
             window.toggle_hide_cb.append(self.set_visible)
+            # VTE can consume the shortcut before the window's after-handler.
+            self.term.connect_object("key-press-event", _toggle_terminal_visibility, window)
 
     def _goto_current_terminal_directory(self):
         """Navigate the active Nemo pane to the current working directory
@@ -557,29 +573,9 @@ class NemoTerminalProvider(GObject.GObject, Nemo.LocationWidgetProvider, Nemo.Na
         if uri.startswith("x-nemo-desktop:///"):
             return
         #Event
-        window.connect_after("key-press-event", self._toggle_visible)
+        window.connect_after("key-press-event", _toggle_terminal_visibility)
         #Return the crowbar
         return Crowbar(uri, window).get_widget()
-
-    def _toggle_visible(self, window, event):
-        """Toggle the visibility of Nemo Terminal.
-
-        This method is called on a "key-press-event" on the Nemo'
-        window.
-
-        Args:
-            window -- The Nemo' window.
-            event -- The detail of the event.
-        """
-        if event.keyval == \
-                Gdk.keyval_from_name(settings.get_string("terminal-hotkey")):
-            window.term_visible = not window.term_visible
-            settings.set_boolean("default-visible",  window.term_visible)
-            for callback in window.toggle_hide_cb:
-                callback(window.term_visible)
-            return Gdk.EVENT_STOP #Stop the event propagation
-
-        return Gdk.EVENT_PROPAGATE
 
     def get_name_and_desc(self):
         description = _("Embedded terminal for Nemo")
